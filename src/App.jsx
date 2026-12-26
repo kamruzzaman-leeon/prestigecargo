@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import About from './pages/About';
 import Services from './pages/Services';
 import Contact from './pages/Contact';
-import Tracking from './pages/Tracking';
 import Admin from './pages/Admin';
 import { DataProvider } from './context/DataContext';
 import { X, Send } from 'lucide-react';
@@ -143,8 +142,8 @@ function MainLayout() {
           <Route path="/about" element={<About onOpenQuote={() => handleOpenQuote()} />} />
           <Route path="/services" element={<Services onOpenQuote={() => handleOpenQuote()} />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/tracking" element={<Tracking onOpenQuote={handleOpenQuote} />} />
-          <Route path="/admin" element={<Navigate to="/" replace />} />
+          <Route path="/tracking" element={<Navigate to="/" replace />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </main>
 

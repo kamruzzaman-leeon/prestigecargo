@@ -41,7 +41,19 @@ function setLocalSafe(key, val) {
 }
 
 export function DataProvider({ children }) {
-  const [companyInfo, setCompanyInfo] = useState(() => getLocalOrFallback(STORAGE_KEYS.companyData, defaultCompanyData));
+  const [companyInfo, setCompanyInfo] = useState(() => {
+    const cached = getLocalOrFallback(STORAGE_KEYS.companyData, defaultCompanyData);
+    if (cached && cached.name === 'Prestige Cargo') {
+      const updated = {
+        ...cached,
+        name: defaultCompanyData.name,
+        legalName: defaultCompanyData.legalName
+      };
+      setLocalSafe(STORAGE_KEYS.companyData, updated);
+      return updated;
+    }
+    return cached;
+  });
   const [heroSlides, setHeroSlides] = useState(() => getLocalOrFallback(STORAGE_KEYS.heroSlidesData, defaultHeroSlidesData));
   const [industriesList, setIndustriesList] = useState(() => getLocalOrFallback(STORAGE_KEYS.industriesData, defaultIndustriesData));
   const [servicesList, setServicesList] = useState(() => getLocalOrFallback(STORAGE_KEYS.servicesData, defaultServicesData));

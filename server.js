@@ -343,10 +343,10 @@ app.post('/api/send-email', async (req, res) => {
   const mailOptions = {
     from: `"${name}" <${email}>`,
     to: RECIPIENT_EMAIL,
-    subject: `[Prestige Cargo] Website Enquiry from ${name}`,
+    subject: `[Prestige Cargo Transportation BD Ltd] Website Enquiry from ${name}`,
     html: `
       <div style="font-family: Arial, sans-serif; padding: 20px; color: #0f172a; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 10px;">
-        <h2 style="color: #0284c7; margin-bottom: 5px;">Prestige Cargo BD</h2>
+        <h2 style="color: #0284c7; margin-bottom: 5px;">Prestige Cargo Transportation BD Ltd</h2>
         <p style="font-size: 14px; color: #64748b;">New Inquiry Received via Website Contact Form</p>
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 15px 0;" />
 

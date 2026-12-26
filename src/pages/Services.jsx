@@ -9,7 +9,7 @@ export default function Services({ onOpenQuote }) {
   const svcs = servicesList || [];
   const svcAir = svcs.find(s => s.id?.includes('air')) || {
     title: "Air Freight Forwarding",
-    description: "Prestige Cargo offers swift and reliable air freight forwarding from Hazrat Shahjalal International Airport (DAC). We manage priority shipments, express consolidations, and direct air cargo charter services to major global hubs.",
+    description: "Prestige Cargo Transportation BD Ltd offers swift and reliable air freight forwarding from Hazrat Shahjalal International Airport (DAC). We manage priority shipments, express consolidations, and direct air cargo charter services to major global hubs.",
     image: "/images/air_freight.png"
   };
   const svcOcean = svcs.find(s => s.id?.includes('ocean')) || {
@@ -47,7 +47,7 @@ export default function Services({ onOpenQuote }) {
       answer: "Full Container Load (FCL) means an entire 20ft or 40ft ocean container is dedicated exclusively to your cargo. Less than Container Load (LCL) consolidates smaller shipments from multiple shippers into a shared container, making it cost-effective for smaller volumes."
     },
     {
-      question: "Does Prestige Cargo handle EPZ and Bonded Warehouse clearance?",
+      question: "Does Prestige Cargo Transportation BD Ltd handle EPZ and Bonded Warehouse clearance?",
       answer: "Yes! We specialize in EPZ (Export Processing Zone) and bonded facility customs documentation. We coordinate directly with Bangladesh Customs and BEPZA authorities for smooth duty-free raw material entry and finished product export."
     },
     {

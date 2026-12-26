@@ -7,7 +7,7 @@ export default function Footer() {
 
   const fullAddress = companyInfo?.headOffice?.address || "75, Sarker R.E.F Tower-1st floor, Gawair (Kazi Bari), Dakshinkhan, Dhaka-1230, Bangladesh.";
   const websiteDomain = companyInfo?.contacts?.website || "www.prestigecargobd.com";
-  const brandName = companyInfo?.name?.toUpperCase() || "PRESTIGE CARGO";
+  const brandName = companyInfo?.name?.toUpperCase() || "PRESTIGE CARGO TRANSPORTATION BD LTD";
   const brandTagline = companyInfo?.tagline?.toUpperCase() || "CARGO & TRANSPORT SOLUTION";
 
   return (
@@ -17,7 +17,7 @@ export default function Footer() {
           <div className="footer-brand">
             <Link to="/" style={{ textDecoration: 'none' }} className="footer-logo">
               <div className="footer-logo-badge">
-                <img src="/images/logo.png" alt="Prestige Cargo" />
+                <img src="/images/logo.png" alt="Prestige Cargo Transportation BD Ltd" />
               </div>
               <div>
                 <span className="footer-brand-name">{brandName}</span>
@@ -62,9 +62,9 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} {companyInfo?.name || 'Prestige Cargo'}. All Rights Reserved.</p>
+          <p>© {new Date().getFullYear()} {companyInfo?.name || 'Prestige Cargo Transportation BD Ltd'}. All Rights Reserved.</p>
           <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
-            <span>Designed for Prestige Cargo BD</span>
+            <span>Designed for Prestige Cargo Transportation BD Ltd</span>
             <span style={{ opacity: 0.4 }}>•</span>
             <Link to="/admin" style={{ color: '#38bdf8', textDecoration: 'none', fontWeight: 600 }}>
               Admin Portal →

@@ -8,7 +8,7 @@ export default function Navbar({ onOpenQuote }) {
   const location = useLocation();
   const { companyInfo } = useDataContext();
 
-  const brandName = companyInfo?.name?.toUpperCase() || "PRESTIGE CARGO";
+  const brandName = companyInfo?.name?.toUpperCase() || "PRESTIGE CARGO TRANSPORTATION BD LTD";
   const brandTagline = companyInfo?.tagline || "Cargo & Transport Solutions";
 
   const isActive = (path) => location.pathname === path;
@@ -21,7 +21,7 @@ export default function Navbar({ onOpenQuote }) {
       <header className="header">
         <div className="container nav-container">
           <Link to="/" className="brand-logo" onClick={() => setMobileNavOpen(false)}>
-            <img src="/images/logo.png" alt="Prestige Cargo Logo" />
+            <img src="/images/logo.png" alt="Prestige Cargo Transportation BD Ltd Logo" />
             <div className="brand-text">
               <span className="brand-name">{brandName}</span>
               <span className="brand-tagline">{brandTagline}</span>
@@ -43,11 +43,6 @@ export default function Navbar({ onOpenQuote }) {
               <li>
                 <Link to="/services" className={`nav-link ${isActive('/services') ? 'active' : ''}`} onClick={() => setMobileNavOpen(false)}>
                   Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/tracking" className={`nav-link ${isActive('/tracking') ? 'active' : ''}`} onClick={() => setMobileNavOpen(false)}>
-                  Tracking
                 </Link>
               </li>
               <li>

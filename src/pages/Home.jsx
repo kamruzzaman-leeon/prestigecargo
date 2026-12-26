@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useDataContext } from '../context/DataContext';
 import {
   Plane, Ship, ShieldCheck, Truck, Warehouse, ArrowRight,
-  Search, Sparkles, CheckCircle2, Clock, Globe, ArrowUpRight,
+  Sparkles, CheckCircle2, Clock, Globe, ArrowUpRight,
   Shield, Layers, Award, ChevronLeft, ChevronRight, Play, Pause,
   Building2
 } from 'lucide-react';
@@ -96,11 +96,125 @@ const HERO_SLIDES = [
 ];
 
 const SLIDE_DURATION = 7500; // 7.5 seconds per slide
+const SECTOR_STAGE_DURATION = 5500; // 5.5 seconds per sector
+
+const HOME_SERVICES_GRID = [
+  {
+    number: '01',
+    title: 'Air Freight',
+    desc: 'Fast, secure coordination for time-sensitive, high-value and business-critical shipments out of Dhaka (DAC).',
+    image: '/images/air_freight.png',
+    alt: 'Air Freight Cargo Aircraft'
+  },
+  {
+    number: '02',
+    title: 'Ocean Freight',
+    desc: 'Flexible FCL, LCL and buyer consolidation options matched to schedule, equipment and cost via Chittagong & Mongla.',
+    image: '/images/ocean_freight.png',
+    alt: 'Ocean Container Shipping'
+  },
+  {
+    number: '03',
+    title: 'Road Transport',
+    desc: 'Factory, port, airport and final-mile covered van movement connected directly to the wider shipment plan.',
+    image: '/images/truck_transport.png',
+    alt: 'Inland Road Freight Transport'
+  },
+  {
+    number: '04',
+    title: 'Warehousing & CFS',
+    desc: 'Storage, staging, inventory handling and dispatch backed by verified Container Freight Station infrastructure.',
+    image: '/images/warehouse_cfs.png',
+    alt: 'Warehousing and CFS Facility'
+  },
+  {
+    number: '05',
+    title: 'Customs Clearance',
+    desc: 'Document readiness, HS tariff assessment and fast clearance coordination through licensed NBR C&F desks.',
+    image: '/images/customs_clearance.png',
+    alt: 'Licensed Customs Clearance Desk'
+  },
+  {
+    number: '06',
+    title: 'Project Cargo',
+    desc: 'Break bulk, out-of-gauge and heavy-lift planning and execution for industrial machinery and capital equipment.',
+    image: '/images/service_project_cargo.jpg',
+    alt: 'Heavy-Lift Project Cargo'
+  },
+  {
+    number: '07',
+    title: 'Multimodal Solutions',
+    desc: 'Connect sea, air and land routing through one carefully planned route, built around your timing and budget.',
+    image: '/images/service_multimodal.jpg',
+    alt: 'Multimodal Sea-Air-Land Freight Hub'
+  },
+  {
+    number: '08',
+    title: 'GOH & Apparel Logistics',
+    desc: 'Specialist garment-on-hanger handling, from factory pickup and steaming to global retail destination.',
+    image: '/images/service_goh_apparel.jpg',
+    alt: 'Garment on Hanger Apparel Logistics'
+  }
+];
+
+const SECTOR_EXPERTISE_ITEMS = [
+  {
+    num: '01',
+    title: 'Apparel & Fashion (RMG)',
+    desc: 'Garment on Hanger (GOH) containers, buyer consolidation, and express air charters hitting tight European & North American retail cutoffs.',
+    image: '/images/contract_02_factory_coord.jpg',
+    alt: 'Garment factory production and RMG export coordination',
+    accent: 'sky'
+  },
+  {
+    num: '02',
+    title: 'Textiles & Raw Materials',
+    desc: 'Inbound yarn, woven fabric rolls, trims, and EPZ bonded materials cleared smoothly for uninterrupted factory schedules.',
+    image: '/images/contract_01_raw_materials.jpg',
+    alt: 'Stacked woven textile fabric rolls for garment production',
+    accent: 'teal'
+  },
+  {
+    num: '03',
+    title: 'Pharmaceuticals & Cold Chain',
+    desc: 'Temperature-validated air freight and reefer ocean boxes with continuous thermal data loggers for active pharma & medicine exports.',
+    image: '/images/sector_pharma.jpg',
+    alt: 'Pharmaceutical medicines and healthcare cold chain logistics',
+    accent: 'violet'
+  },
+  {
+    num: '04',
+    title: 'Heavy Capital Machinery',
+    desc: 'Flat-rack, open-top, and specialized heavy-lift port & road handling for factory installations, power generation, and infrastructure.',
+    image: '/images/contract_04_export_movement.jpg',
+    alt: 'Heavy port gantry crane hoisting industrial freight container',
+    accent: 'amber'
+  },
+  {
+    num: '05',
+    title: 'FMCG & Consumer Goods',
+    desc: 'High-velocity customs release, CFS pallet consolidation, and scheduled warehouse replenishment across distribution networks.',
+    image: '/images/contract_03_origin_consolidation.jpg',
+    alt: 'High-bay logistics warehouse filled with export consumer goods pallets',
+    accent: 'pink'
+  },
+  {
+    num: '06',
+    title: 'Retail & Store Fulfillment',
+    desc: 'End-to-end deconsolidation, labeling, and retail-ready delivery directly into international boutiques and regional hubs.',
+    image: '/images/contract_06_store_delivery.jpg',
+    alt: 'Modern fashion retail store interior with apparel on racks',
+    accent: 'emerald'
+  }
+];
 
 export default function Home({ onOpenQuote }) {
   const { companyInfo, heroSlides } = useDataContext();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [activeServiceIdx, setActiveServiceIdx] = useState(0);
+  const [activeSectorIdx, setActiveSectorIdx] = useState(0);
+  const [sectorPaused, setSectorPaused] = useState(false);
   const videoRefs = useRef([]);
 
   // Dynamically resolve slides from context with fallback to default HERO_SLIDES
@@ -113,7 +227,6 @@ export default function Home({ onOpenQuote }) {
 
   const activeIndex = currentSlide >= slides.length ? 0 : currentSlide;
   const activeSlide = slides[activeIndex] || slides[0] || HERO_SLIDES[0];
-  const ActiveIcon = resolveIcon(activeSlide.icon || activeSlide.iconName);
 
   // Auto-play timer for slides
   useEffect(() => {
@@ -124,6 +237,16 @@ export default function Home({ onOpenQuote }) {
 
     return () => clearInterval(timer);
   }, [isPlaying, slides.length]);
+
+  // Auto-advance timer for Sector Expertise expanding accordion
+  useEffect(() => {
+    if (sectorPaused) return;
+    const timer = setInterval(() => {
+      setActiveSectorIdx((prev) => (prev + 1) % SECTOR_EXPERTISE_ITEMS.length);
+    }, SECTOR_STAGE_DURATION);
+
+    return () => clearInterval(timer);
+  }, [sectorPaused]);
 
   // Ensure active video is playing
   useEffect(() => {
@@ -190,11 +313,6 @@ export default function Home({ onOpenQuote }) {
         {/* Hero Content */}
         <div className="container pc-hero-container-clean">
           <div className="pc-hero-center-content" key={activeSlide.id}>
-            <div className="pc-glow-pill">
-              <ActiveIcon size={14} className="pc-glow-icon" />
-              <span>{activeSlide.pill}</span>
-            </div>
-
             <h1 className="pc-hero-title">
               {activeSlide.headlinePrefix}<br />
               <span className="pc-text-gradient">{activeSlide.headlineGradient}</span>
@@ -208,9 +326,6 @@ export default function Home({ onOpenQuote }) {
               <button className="pc-btn-primary" onClick={() => onOpenQuote()}>
                 Request Freight Quote <ArrowRight size={18} />
               </button>
-              <Link to="/tracking" className="pc-btn-secondary">
-                <Search size={16} /> Track Shipment
-              </Link>
             </div>
 
             {/* Quick Metrics Strip */}
@@ -307,101 +422,57 @@ export default function Home({ onOpenQuote }) {
         </div>
       </section>
 
-      {/* 2. CORE CAPABILITIES: Modern Bento-Grid Cards */}
-      <section className="pc-section pc-bg-light">
+      {/* 2. OUR SERVICES: Frugal-Style Interactive Hover-Background 4x2 Showcase */}
+      <section className="pc-fgl-section" aria-label="Our Services">
         <div className="container">
-          <div className="pc-section-header text-center">
-            <span className="pc-eyebrow">CORE CAPABILITIES</span>
-            <h2 className="pc-section-title">Engineered for Speed, Security &amp; Compliance</h2>
-            <p className="pc-section-subtitle">
-              Comprehensive multimodal transport and licensed customs brokerage connecting Bangladesh factories to global markets.
-            </p>
+          <div className="pc-fgl-header">
+            <span className="pc-fgl-eyebrow">Our Services</span>
+            <h2 className="pc-fgl-title">Reliable Solutions For Businesses Of All Sizes</h2>
+          </div>
+        </div>
+
+        <div className="pc-fgl-stage">
+          {/* Full-Bleed Crossfading Background Images */}
+          <div className="pc-fgl-bg-stack" aria-hidden="true">
+            {HOME_SERVICES_GRID.map((svc, idx) => (
+              <img
+                key={svc.number}
+                src={svc.image}
+                alt=""
+                className={`pc-fgl-bg-img ${idx === activeServiceIdx ? 'active' : ''}`}
+              />
+            ))}
+            <div className="pc-fgl-bg-scrim" />
           </div>
 
-          <div className="pc-bento-grid">
-            {/* Card 1: Air Freight */}
-            <div className="pc-bento-card">
-              <div className="pc-card-img-wrap">
-                <img src="/images/air_freight.png" alt="Air Freight Forwarding Bangladesh" />
-                <span className="pc-img-tag">AIR FREIGHT</span>
-              </div>
-              <div className="pc-card-content">
-                <h3 className="pc-card-title">Air Freight Forwarding</h3>
-                <p className="pc-card-desc">
-                  Swift cargo consolidations, express flight bookings, and direct airline charters out of Hazrat Shahjalal International Airport (DAC).
-                </p>
-                <ul className="pc-card-bullets">
-                  <li><CheckCircle2 size={16} className="text-cyan" /> Priority buyer consolidations &amp; charters</li>
-                  <li><CheckCircle2 size={16} className="text-cyan" /> Temperature-controlled pharma &amp; perishable handling</li>
-                </ul>
-                <Link to="/services" className="pc-card-link">
-                  Learn More <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Card 2: Ocean Freight */}
-            <div className="pc-bento-card">
-              <div className="pc-card-img-wrap">
-                <img src="/images/ocean_freight.png" alt="Ocean Freight Forwarding FCL LCL" />
-                <span className="pc-img-tag">OCEAN FREIGHT</span>
-              </div>
-              <div className="pc-card-content">
-                <h3 className="pc-card-title">Ocean Freight (FCL / LCL)</h3>
-                <p className="pc-card-desc">
-                  Full container load and consolidated sea shipping via Chittagong Port (CGP) and Mongla Port with premier global vessel operators.
-                </p>
-                <ul className="pc-card-bullets">
-                  <li><CheckCircle2 size={16} className="text-cyan" /> Direct contract rates with major shipping lines</li>
-                  <li><CheckCircle2 size={16} className="text-cyan" /> Scheduled LCL consolidation &amp; CFS devanning</li>
-                </ul>
-                <Link to="/services" className="pc-card-link">
-                  Learn More <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Card 3: Customs Clearance */}
-            <div className="pc-bento-card">
-              <div className="pc-card-img-wrap">
-                <img src="/images/customs_clearance.png" alt="Customs Clearing C&F Agent Bangladesh" />
-                <span className="pc-img-tag">CUSTOMS C&amp;F</span>
-              </div>
-              <div className="pc-card-content">
-                <h3 className="pc-card-title">Customs Clearance &amp; C&amp;F</h3>
-                <p className="pc-card-desc">
-                  Licensed C&amp;F agents delivering accurate HS code tariff classification, duty assessment, and swift physical examination release.
-                </p>
-                <ul className="pc-card-bullets">
-                  <li><CheckCircle2 size={16} className="text-cyan" /> Dedicated clearance desks at DAC &amp; Chittagong</li>
-                  <li><CheckCircle2 size={16} className="text-cyan" /> EPZ &amp; bonded warehouse documentation expertise</li>
-                </ul>
-                <Link to="/services" className="pc-card-link">
-                  Learn More <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Card 4: Inland Road Transport & CFS */}
-            <div className="pc-bento-card">
-              <div className="pc-card-img-wrap">
-                <img src="/images/truck_transport.png" alt="Inland Road Transport Trucking Bangladesh" />
-                <span className="pc-img-tag">ROAD TRANSPORT</span>
-              </div>
-              <div className="pc-card-content">
-                <h3 className="pc-card-title">Inland Road Transport &amp; CFS</h3>
-                <p className="pc-card-desc">
-                  Nationwide covered van trucking, heavy container prime movers, and bonded warehousing connecting industrial zones to gateway ports.
-                </p>
-                <ul className="pc-card-bullets">
-                  <li><CheckCircle2 size={16} className="text-cyan" /> GPS-monitored secure covered vehicle fleet</li>
-                  <li><CheckCircle2 size={16} className="text-cyan" /> Factory pickup directly to CFS warehouse facilities</li>
-                </ul>
-                <Link to="/services" className="pc-card-link">
-                  Learn More <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
+          {/* 4x2 Interactive Service Tiles */}
+          <div className="pc-fgl-grid">
+            {HOME_SERVICES_GRID.map((svc, idx) => {
+              const isActive = idx === activeServiceIdx;
+              return (
+                <div
+                  key={svc.number}
+                  className={`pc-fgl-tile ${isActive ? 'active' : ''}`}
+                  onMouseEnter={() => setActiveServiceIdx(idx)}
+                  onFocus={() => setActiveServiceIdx(idx)}
+                  onClick={() => setActiveServiceIdx(idx)}
+                >
+                  <div className="pc-fgl-tile-inner">
+                    <div className="pc-fgl-num">{svc.number}</div>
+                    <h3 className="pc-fgl-tile-title">
+                      <Link to="/services">{svc.title}</Link>
+                    </h3>
+                    <p className="pc-fgl-tile-desc">{svc.desc}</p>
+                    <div className="pc-fgl-tile-btn-wrap">
+                      <Link to="/services" className="pc-fgl-tile-btn">
+                        <span>Learn More</span>
+                        <ArrowRight size={15} />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -451,54 +522,107 @@ export default function Home({ onOpenQuote }) {
         </div>
       </section>
 
-      {/* 4. SPECIALIZED INDUSTRY SECTORS */}
-      <section className="pc-section pc-bg-light">
-        <div className="container">
-          <div className="pc-split-header">
-            <div>
-              <span className="pc-eyebrow">SECTOR EXPERTISE</span>
-              <h2 className="pc-section-title" style={{ marginTop: '0.4rem' }}>
-                Tailored for Your Industry's Operating Clock
-              </h2>
-            </div>
-            <Link to="/services" className="pc-btn-outline-dark">
-              View All Solutions <ArrowRight size={16} />
-            </Link>
+      {/* 4. SPECIALIZED INDUSTRY SECTORS: Interactive Expanding Accordion */}
+      <section className="pc-cl-section" aria-label="Sector Expertise">
+        <div className="pc-cl-bg" aria-hidden="true">
+          <div className="pc-cl-dots" />
+          <span className="pc-cl-blob pc-cl-blob-crimson" />
+          <span className="pc-cl-blob pc-cl-blob-violet" />
+          <span className="pc-cl-blob pc-cl-blob-sky" />
+        </div>
+
+        <div className="container pc-cl-container">
+          <div className="pc-cl-header">
+            <p className="pc-cl-eyebrow">Sector Expertise</p>
+            <h2 className="pc-cl-heading">
+              Tailored for Your Industry&apos;s Operating Clock
+            </h2>
+            <p className="pc-cl-lead">
+              Every sector carries distinct cargo handling, compliance, and delivery timing demands. Explore how we coordinate specialized logistics across Bangladesh&apos;s core trade verticals.
+            </p>
           </div>
 
-          <div className="pc-industry-grid">
-            {/* Sector 1 */}
-            <div className="pc-industry-pill-card">
-              <div className="pc-ind-header">
-                <span className="pc-ind-num">01</span>
-                <h4>Apparel &amp; Fashion (RMG)</h4>
-              </div>
-              <p>
-                Garment on Hanger (GOH) containers, buyer consolidation, and express air charters designed to hit tight European and North American retail calendar cutoffs.
-              </p>
-            </div>
+          <ol
+            className="pc-cl-accordion"
+            aria-label="Industry sectors"
+            onMouseEnter={() => setSectorPaused(true)}
+            onMouseLeave={() => setSectorPaused(false)}
+          >
+            {SECTOR_EXPERTISE_ITEMS.map((sector, idx) => {
+              const isActive = idx === activeSectorIdx;
+              return (
+                <li
+                  key={sector.num}
+                  className={`pc-cl-item ${isActive ? 'active' : ''}`}
+                >
+                  <button
+                    type="button"
+                    aria-label={`Sector ${sector.num}: ${sector.title}`}
+                    aria-current={isActive ? 'step' : undefined}
+                    className="pc-cl-card"
+                    onClick={() => setActiveSectorIdx(idx)}
+                  >
+                    <img
+                      src={sector.image}
+                      alt={sector.alt}
+                      className="pc-cl-img"
+                    />
+                    <span className="pc-cl-dim-overlay" aria-hidden="true" />
+                    <span className="pc-cl-grad-overlay" aria-hidden="true" />
 
-            {/* Sector 2 */}
-            <div className="pc-industry-pill-card">
-              <div className="pc-ind-header">
-                <span className="pc-ind-num">02</span>
-                <h4>Pharmaceuticals &amp; Cold Chain</h4>
-              </div>
-              <p>
-                Temperature-validated air freight and reefer ocean boxes with continuous thermal data loggers for active pharma ingredients and medicine exports.
-              </p>
-            </div>
+                    {/* Sector Number Badge */}
+                    <span className={`pc-cl-badge-wrap pc-cl-accent-${sector.accent}`}>
+                      {isActive && <span className="pc-cl-badge-ring" aria-hidden="true" />}
+                      <span className="pc-cl-badge">{sector.num}</span>
+                    </span>
 
-            {/* Sector 3 */}
-            <div className="pc-industry-pill-card">
-              <div className="pc-ind-header">
-                <span className="pc-ind-num">03</span>
-                <h4>Heavy Capital Machinery &amp; Projects</h4>
-              </div>
-              <p>
-                Flat-rack, open-top, and bonded specialized heavy-haul trucking for industrial factory installations, power generation, and infrastructure equipment.
-              </p>
-            </div>
+                    {/* Faint Watermark Number on Expanded Panel */}
+                    {isActive && (
+                      <span className="pc-cl-watermark" aria-hidden="true">
+                        {sector.num}
+                      </span>
+                    )}
+
+                    {/* Collapsed Labels (Vertical on Desktop, Horizontal on Mobile) */}
+                    {!isActive && (
+                      <>
+                        <span className="pc-cl-collapsed-mobile">{sector.title}</span>
+                        <span className="pc-cl-collapsed-desktop">{sector.title}</span>
+                      </>
+                    )}
+
+                    {/* Expanded Frosted Caption Box */}
+                    {isActive && (
+                      <span className="pc-cl-caption-wrap">
+                        <span className="pc-cl-caption-box">
+                          <span className={`pc-cl-caption-bar pc-cl-bar-${sector.accent}`} />
+                          <span className="pc-cl-caption-title">{sector.title}</span>
+                          <span className="pc-cl-caption-desc">{sector.desc}</span>
+                        </span>
+                      </span>
+                    )}
+
+                    {/* Animated Progress Track along Bottom */}
+                    {isActive && (
+                      <span className="pc-cl-progress-track" aria-hidden="true">
+                        <span
+                          key={`sec-prog-${activeSectorIdx}-${sectorPaused}`}
+                          className={`pc-cl-progress-fill ${sectorPaused ? 'paused' : ''}`}
+                          style={{ animationDuration: `${SECTOR_STAGE_DURATION}ms` }}
+                        />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="pc-cl-footer-cta">
+            <Link to="/services" className="pc-cl-explore-btn">
+              <span>View All Solutions</span>
+              <ArrowRight size={16} className="pc-cl-explore-arrow" />
+            </Link>
           </div>
         </div>
       </section>

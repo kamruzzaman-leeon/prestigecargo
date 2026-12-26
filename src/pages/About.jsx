@@ -8,7 +8,7 @@ export default function About({ onOpenQuote }) {
   const { companyInfo } = useDataContext();
 
   const established = companyInfo?.establishedYear || "2015";
-  const companyName = companyInfo?.name || "Prestige Cargo";
+  const companyName = companyInfo?.name || "Prestige Cargo Transportation BD Ltd";
 
   const milestones = [
     { year: established, title: "Establishment in Dhaka", desc: "Founded in Dakshinkhan, Dhaka, specializing in customs C&F documentation for air cargo." },
@@ -40,7 +40,7 @@ export default function About({ onOpenQuote }) {
                 Empowering Bangladesh Trade &amp; Global Supply Chains
               </h2>
               <p style={{ color: '#475569', lineHeight: 1.7, marginBottom: '1rem' }}>
-                <strong>{companyName} BD</strong> is a modern, fully compliant logistics service provider based in Gawair (Kazi Bari), Dakshinkhan, Dhaka. We serve as a vital link for manufacturers, ready-made garment (RMG) exporters, commercial importers, and international corporate traders across Bangladesh.
+                <strong>{companyName}</strong> is a modern, fully compliant logistics service provider based in Gawair (Kazi Bari), Dakshinkhan, Dhaka. We serve as a vital link for manufacturers, ready-made garment (RMG) exporters, commercial importers, and international corporate traders across Bangladesh.
               </p>
               <p style={{ color: '#475569', lineHeight: 1.7, marginBottom: '1.5rem' }}>
                 Our core expertise spans <strong>Air Cargo Forwarding</strong> from Hazrat Shahjalal International Airport (DAC), <strong>Ocean Container Shipping</strong> via Chittagong Port Authority (CGP) &amp; Mongla Port, <strong>Licensed Customs Clearance (C&amp;F)</strong>, and <strong>Nationwide Container Trucking</strong>.
@@ -60,7 +60,7 @@ export default function About({ onOpenQuote }) {
             <div>
               <img
                 src="/images/about_company.png"
-                alt="Prestige Cargo Corporate Headquarters Dhaka"
+                alt="Prestige Cargo Transportation BD Ltd Corporate Headquarters Dhaka"
                 style={{ width: '100%', height: '380px', objectFit: 'cover', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.08)' }}
               />
             </div>

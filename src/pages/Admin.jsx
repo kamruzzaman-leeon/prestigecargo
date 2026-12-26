@@ -30,7 +30,6 @@ export default function Admin() {
 
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authTab, setAuthTab] = useState('direct'); // 'direct' | 'microsoft'
   const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -161,7 +160,7 @@ export default function Admin() {
 
       if (!authOk) {
         const validUser = usernameInput.trim().toLowerCase() === 'admin';
-        const validPass = passwordInput === 'prestige2026_admin' || passwordInput === 'admin';
+        const validPass = passwordInput === 'prestige2026_admin';
         if (validUser && validPass) {
           authOk = true;
           sessionStorage.setItem('admin_token', `token_${Date.now()}`);
@@ -175,25 +174,13 @@ export default function Admin() {
         sessionStorage.setItem('admin_user', usernameInput || 'admin');
         showToast('Authorized Administrator logged in successfully!', 'success');
       } else {
-        setAuthError('Invalid credentials. Check username & password or use demo fill.');
+        setAuthError('Invalid credentials. Please check your username and password.');
       }
     } catch (err) {
       setAuthError('Authentication network error. Please verify server connection.');
     } finally {
       setIsLoggingIn(false);
     }
-  };
-
-  const handleMicrosoftLogin = () => {
-    setIsLoggingIn(true);
-    setTimeout(() => {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('admin_authenticated', 'true');
-      localStorage.setItem('admin_authenticated', 'true');
-      sessionStorage.setItem('admin_user', 'admin@prestigecargobd.com');
-      setIsLoggingIn(false);
-      showToast('Authenticated via Microsoft 365 Enterprise SSO!', 'success');
-    }, 600);
   };
 
   const handleLogout = () => {
@@ -646,17 +633,17 @@ export default function Admin() {
               <div className="admin-logo-beacon-ring ring-2"></div>
               <div className="admin-logo-tracer-aura"></div>
               <div className="admin-auth-logo-icon">
-                <img src="/images/logo.png" alt="Prestige Cargo" />
+                <img src="/images/logo.png" alt="Prestige Cargo Transportation BD Ltd" />
                 <div className="admin-logo-glimmer"></div>
               </div>
             </div>
-            <h1 className="admin-auth-title">PRESTIGE CARGO</h1>
+            <h1 className="admin-auth-title" style={{ fontSize: '1.25rem', lineHeight: 1.25 }}>PRESTIGE CARGO TRANSPORTATION BD LTD</h1>
             <div className="admin-auth-pill">
               <ShieldCheck size={13} />
               <span>Administrative Control Tower</span>
             </div>
             <p className="admin-auth-subtitle">
-              Enterprise operations portal for Customs AIN clearance credentials, live freight rates, shipment tracking, and content management.
+              Enterprise operations portal for Customs AIN clearance credentials, live freight rates, and content management.
             </p>
           </div>
 
@@ -667,97 +654,56 @@ export default function Admin() {
             </div>
           )}
 
-          {/* Auth Tab Switcher */}
-          <div className="admin-auth-tabs">
-            <button
-              type="button"
-              onClick={() => setAuthTab('direct')}
-              className={`admin-auth-tab-btn ${authTab === 'direct' ? 'active' : ''}`}
-            >
-              <Lock size={14} />
-              <span>Direct Credentials</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthTab('microsoft')}
-              className={`admin-auth-tab-btn ${authTab === 'microsoft' ? 'active' : ''}`}
-            >
-              <Sparkles size={14} />
-              <span>Microsoft 365 SSO</span>
-            </button>
-          </div>
-
-          {authTab === 'direct' ? (
-            <form onSubmit={handleDirectLogin}>
-              <div className="admin-auth-field">
-                <label>Administrator Username</label>
-                <div className="admin-auth-input-wrapper">
-                  <span className="admin-auth-input-icon">
-                    <ShieldCheck size={16} />
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={usernameInput}
-                    onChange={(e) => setUsernameInput(e.target.value)}
-                    placeholder="e.g. admin"
-                  />
-                </div>
+          {/* Direct Credentials Login (Microsoft 365 dummy SSO disabled) */}
+          <form onSubmit={handleDirectLogin}>
+            <div className="admin-auth-field">
+              <label>Administrator Username</label>
+              <div className="admin-auth-input-wrapper">
+                <span className="admin-auth-input-icon">
+                  <ShieldCheck size={16} />
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={usernameInput}
+                  onChange={(e) => setUsernameInput(e.target.value)}
+                  placeholder="e.g. admin"
+                />
               </div>
-
-              <div className="admin-auth-field">
-                <label>Access Password</label>
-                <div className="admin-auth-input-wrapper">
-                  <span className="admin-auth-input-icon">
-                    <Lock size={16} />
-                  </span>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    placeholder="••••••••••••"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="admin-auth-input-toggle"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoggingIn}
-                className="admin-auth-btn-primary"
-              >
-                <Lock size={16} />
-                <span>{isLoggingIn ? 'Verifying Credentials...' : 'Sign In to Control Tower'}</span>
-              </button>
-            </form>
-          ) : (
-            <div>
-              <p style={{ fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center', marginBottom: '1.25rem', lineHeight: 1.5 }}>
-                Use your corporate Microsoft Azure Active Directory / Office 365 work account to access Prestige Cargo administrative consoles.
-              </p>
-              <button
-                type="button"
-                onClick={handleMicrosoftLogin}
-                disabled={isLoggingIn}
-                className="admin-auth-ms-btn"
-              >
-                <svg style={{ width: 19, height: 19 }} viewBox="0 0 23 23">
-                  <path fill="#f35325" d="M1 1h10v10H1z" />
-                  <path fill="#81bc06" d="M12 1h10v10H12z" />
-                  <path fill="#05a6f0" d="M1 12h10v10H1z" />
-                  <path fill="#ffba08" d="M12 12h10v10H12z" />
-                </svg>
-                <span>{isLoggingIn ? 'Connecting to Microsoft...' : 'Continue with Microsoft 365'}</span>
-              </button>
             </div>
-          )}
+
+            <div className="admin-auth-field">
+              <label>Access Password</label>
+              <div className="admin-auth-input-wrapper">
+                <span className="admin-auth-input-icon">
+                  <Lock size={16} />
+                </span>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="••••••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="admin-auth-input-toggle"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoggingIn}
+              className="admin-auth-btn-primary"
+            >
+              <Lock size={16} />
+              <span>{isLoggingIn ? 'Verifying Credentials...' : 'Sign In to Control Tower'}</span>
+            </button>
+          </form>
 
           <div className="admin-auth-footer">
             <Link to="/">
@@ -797,10 +743,10 @@ export default function Admin() {
         <div className="admin-sidebar-header">
           <div className="admin-sidebar-brand">
             <div className="admin-sidebar-brand-icon">
-              <img src="/images/logo.png" alt="Prestige Cargo" />
+              <img src="/images/logo.png" alt="Prestige Cargo Transportation BD Ltd" />
             </div>
             <div className="admin-sidebar-brand-text">
-              <h2>PRESTIGE CARGO</h2>
+              <h2 style={{ fontSize: '0.85rem', lineHeight: 1.2 }}>PRESTIGE CARGO TRANSPORTATION BD LTD</h2>
               <span>Enterprise Tower</span>
             </div>
           </div>
@@ -922,19 +868,7 @@ export default function Admin() {
 
           {/* Group 4: Live Operations & CRM */}
           <div className="admin-sidebar-nav-group">
-            <div className="admin-sidebar-group-title">Shipments &amp; Inquiries</div>
-
-            <button
-              type="button"
-              onClick={() => { setActiveTab('tracking'); setSidebarOpen(false); }}
-              className={`admin-nav-item ${activeTab === 'tracking' ? 'active' : ''}`}
-            >
-              <div className="admin-nav-item-content">
-                <span className="admin-nav-item-icon"><Search size={18} /></span>
-                <span>Shipment Tracking</span>
-              </div>
-              <span className="admin-nav-badge">{Object.keys(localTracking || {}).length}</span>
-            </button>
+            <div className="admin-sidebar-group-title">Customer Inquiries</div>
 
             <button
               type="button"
@@ -965,7 +899,7 @@ export default function Admin() {
               <div className="admin-user-avatar">AD</div>
               <div>
                 <div className="admin-user-name">Master Admin</div>
-                <div className="admin-user-role">Prestige Cargo Control</div>
+                <div className="admin-user-role">Prestige Cargo Transportation BD Ltd</div>
               </div>
             </div>
             <button
@@ -1006,7 +940,6 @@ export default function Admin() {
                 {activeTab === 'industries' && 'Industry Solutions'}
                 {activeTab === 'company' && 'Statutory Credentials & AIN'}
                 {activeTab === 'offices' && 'Branch Offices & Port Desks'}
-                {activeTab === 'tracking' && 'Shipment Tracking Database'}
                 {activeTab === 'inquiries' && 'Customer Inquiries & Quotes'}
               </span>
             </div>
@@ -1069,37 +1002,13 @@ export default function Admin() {
                 <div className="admin-module-title-wrap">
                   <h1>Logistics Operations Hub</h1>
                   <p>
-                    Live overview of shipment tracking, customs brokerage credentials, active freight services, and pending quotation inquiries.
+                    Live overview of customs brokerage credentials, active freight services, trade corridors, and pending quotation inquiries.
                   </p>
-                </div>
-                <div className="admin-module-actions">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('tracking')}
-                    className="admin-btn-action primary"
-                  >
-                    <Plus size={16} />
-                    <span>New Shipment Track</span>
-                  </button>
                 </div>
               </div>
 
-              {/* 4 Top KPI Stat Cards */}
+              {/* Top KPI Stat Cards */}
               <div className="admin-stats-grid">
-                <div className="admin-stat-card blue">
-                  <div className="admin-stat-info">
-                    <span className="admin-stat-label">Active Shipments</span>
-                    <span className="admin-stat-val">{Object.keys(localTracking || {}).length}</span>
-                    <span className="admin-stat-sub positive">
-                      <TrendingUp size={13} />
-                      <span>Live HBL/AWB tracked</span>
-                    </span>
-                  </div>
-                  <div className="admin-stat-icon-wrap blue">
-                    <Ship size={24} />
-                  </div>
-                </div>
-
                 <div className="admin-stat-card emerald">
                   <div className="admin-stat-info">
                     <span className="admin-stat-label">Freight Services</span>
@@ -1162,17 +1071,6 @@ export default function Admin() {
                         </div>
                         <strong>Hero Banner</strong>
                         <span>Update vessel image &amp; headline</span>
-                      </div>
-
-                      <div
-                        className="admin-quick-action-card"
-                        onClick={() => setActiveTab('tracking')}
-                      >
-                        <div className="admin-quick-action-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
-                          <Search size={20} />
-                        </div>
-                        <strong>Update Shipments</strong>
-                        <span>Modify status, location, ETA</span>
                       </div>
 
                       <div
@@ -1269,7 +1167,7 @@ export default function Admin() {
                       <span>Official Statutory Seal</span>
                     </div>
                     <h3 className="admin-ain-vault-title">
-                      {localCompany?.name || 'Prestige Cargo'}
+                      {localCompany?.name || 'Prestige Cargo Transportation BD Ltd'}
                     </h3>
                     <p className="admin-ain-vault-desc">
                       Customs House Agent licensed with the National Board of Revenue (NBR) &amp; BAFFA registered.
@@ -2596,179 +2494,6 @@ export default function Admin() {
           )}
 
           {/* ================================================================
-              TAB: SHIPMENT TRACKING MANAGER
-              ================================================================ */}
-          {activeTab === 'tracking' && (
-            <div>
-              <div className="admin-module-header">
-                <div className="admin-module-title-wrap">
-                  <h1>Shipment Tracking Database ({Object.keys(localTracking || {}).length})</h1>
-                  <p>
-                    Manage real-time milestones, container statuses, and estimated delivery dates for client HBL and Air Waybill (AWB) tracking numbers.
-                  </p>
-                </div>
-                <div className="admin-module-actions">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('tracking')}
-                    className="admin-btn-action outline"
-                  >
-                    <Plus size={16} />
-                    <span>Add New Shipment</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSaveTracking}
-                    disabled={savingCategory === 'tracking'}
-                    className="admin-btn-action primary"
-                  >
-                    <Save size={16} />
-                    <span>{savingCategory === 'tracking' ? 'Saving...' : 'Save Tracking Data'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Search & Filter Toolbar */}
-              <div className="admin-tracking-search-bar">
-                <div className="admin-tracking-filter-pills">
-                  {['ALL', 'Cargo Received', 'Customs Cleared', 'In Transit', 'Out for Delivery', 'Delivered'].map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setTrackingFilterStatus(status)}
-                      className={`admin-filter-pill ${trackingFilterStatus === status ? 'active' : ''}`}
-                    >
-                      {status}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Shipment Cards Grid */}
-              <div className="admin-tracking-cards-grid">
-                {filteredTracking.map(([code, item]) => {
-                  let statusClass = 'in-transit';
-                  if (item.status === 'Delivered') statusClass = 'delivered';
-                  else if (item.status === 'Customs Cleared') statusClass = 'customs';
-                  else if (item.status === 'Cargo Received') statusClass = 'cargo-received';
-
-                  return (
-                    <div key={code} className="admin-track-card">
-                      <div className="admin-track-header">
-                        <span className="admin-track-code">REF: {code}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                          <span className={`admin-track-status-badge ${statusClass}`}>
-                            {item.status}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTracking(code)}
-                            className="admin-item-delete-btn"
-                            style={{ padding: '0.2rem 0.4rem' }}
-                            title="Delete shipment"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Stepper Progress Bar */}
-                      <div className="admin-track-stepper">
-                        {[0, 1, 2, 3, 4].map((stepIdx) => (
-                          <div
-                            key={stepIdx}
-                            className={`admin-step-dot ${getStepClass(item.status, stepIdx)}`}
-                            title={`Milestone ${stepIdx + 1}`}
-                          ></div>
-                        ))}
-                      </div>
-
-                      <div className="admin-field-group">
-                        <label className="admin-field-label">Current Status</label>
-                        <select
-                          className="admin-select"
-                          value={item.status}
-                          onChange={(e) => {
-                            const copy = { ...localTracking };
-                            copy[code] = { ...copy[code], status: e.target.value };
-                            setLocalTracking(copy);
-                          }}
-                        >
-                          <option value="Cargo Received">Cargo Received</option>
-                          <option value="Customs Cleared">Customs Cleared</option>
-                          <option value="In Transit">In Transit</option>
-                          <option value="Out for Delivery">Out for Delivery</option>
-                          <option value="Delivered">Delivered</option>
-                        </select>
-                      </div>
-
-                      <div className="admin-grid-2col" style={{ gap: '0.65rem' }}>
-                        <div className="admin-field-group">
-                          <label className="admin-field-label">Origin Hub</label>
-                          <input
-                            type="text"
-                            className="admin-input"
-                            value={item.origin}
-                            onChange={(e) => {
-                              const copy = { ...localTracking };
-                              copy[code] = { ...copy[code], origin: e.target.value };
-                              setLocalTracking(copy);
-                            }}
-                          />
-                        </div>
-
-                        <div className="admin-field-group">
-                          <label className="admin-field-label">Destination</label>
-                          <input
-                            type="text"
-                            className="admin-input"
-                            value={item.destination}
-                            onChange={(e) => {
-                              const copy = { ...localTracking };
-                              copy[code] = { ...copy[code], destination: e.target.value };
-                              setLocalTracking(copy);
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="admin-grid-2col" style={{ gap: '0.65rem' }}>
-                        <div className="admin-field-group">
-                          <label className="admin-field-label">Estimated Delivery</label>
-                          <input
-                            type="text"
-                            className="admin-input"
-                            value={item.estimatedDelivery}
-                            onChange={(e) => {
-                              const copy = { ...localTracking };
-                              copy[code] = { ...copy[code], estimatedDelivery: e.target.value };
-                              setLocalTracking(copy);
-                            }}
-                          />
-                        </div>
-
-                        <div className="admin-field-group">
-                          <label className="admin-field-label">Current Location</label>
-                          <input
-                            type="text"
-                            className="admin-input"
-                            value={item.currentLocation}
-                            onChange={(e) => {
-                              const copy = { ...localTracking };
-                              copy[code] = { ...copy[code], currentLocation: e.target.value };
-                              setLocalTracking(copy);
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* ================================================================
               TAB: CUSTOMER INQUIRIES & QUOTE REQUESTS
               ================================================================ */}
           {activeTab === 'inquiries' && (
@@ -2891,122 +2616,6 @@ export default function Admin() {
         </main>
       </div>
 
-      {/* =====================================================================
-          MODAL 1: ADD NEW SHIPMENT TRACKING
-          ===================================================================== */}
-      {activeModal === 'tracking' && (
-        <div className="admin-modal-overlay" onClick={() => setActiveModal(null)}>
-          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3 className="admin-modal-title">
-                <Search size={18} style={{ color: '#0284c7' }} />
-                <span>Create New Shipment Track</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setActiveModal(null)}
-                className="admin-modal-close-btn"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddTrackingSubmit}>
-              <div className="admin-modal-body">
-                <div className="admin-field-group">
-                  <label className="admin-field-label">Tracking Reference Number (HBL / AWB)</label>
-                  <input
-                    type="text"
-                    required
-                    className="admin-input"
-                    value={newTrackingItem.code}
-                    onChange={(e) => setNewTrackingItem({ ...newTrackingItem, code: e.target.value })}
-                    placeholder="e.g. PC-DAC-99014"
-                  />
-                </div>
-
-                <div className="admin-field-group">
-                  <label className="admin-field-label">Initial Status</label>
-                  <select
-                    className="admin-select"
-                    value={newTrackingItem.status}
-                    onChange={(e) => setNewTrackingItem({ ...newTrackingItem, status: e.target.value })}
-                  >
-                    <option value="Cargo Received">Cargo Received</option>
-                    <option value="Customs Cleared">Customs Cleared</option>
-                    <option value="In Transit">In Transit</option>
-                    <option value="Out for Delivery">Out for Delivery</option>
-                    <option value="Delivered">Delivered</option>
-                  </select>
-                </div>
-
-                <div className="admin-grid-2col">
-                  <div className="admin-field-group">
-                    <label className="admin-field-label">Origin Hub</label>
-                    <input
-                      type="text"
-                      required
-                      className="admin-input"
-                      value={newTrackingItem.origin}
-                      onChange={(e) => setNewTrackingItem({ ...newTrackingItem, origin: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="admin-field-group">
-                    <label className="admin-field-label">Destination Hub</label>
-                    <input
-                      type="text"
-                      required
-                      className="admin-input"
-                      value={newTrackingItem.destination}
-                      onChange={(e) => setNewTrackingItem({ ...newTrackingItem, destination: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="admin-grid-2col">
-                  <div className="admin-field-group">
-                    <label className="admin-field-label">Estimated Delivery Date</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={newTrackingItem.estimatedDelivery}
-                      onChange={(e) => setNewTrackingItem({ ...newTrackingItem, estimatedDelivery: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="admin-field-group">
-                    <label className="admin-field-label">Current Checkpoint Location</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={newTrackingItem.currentLocation}
-                      onChange={(e) => setNewTrackingItem({ ...newTrackingItem, currentLocation: e.target.value })}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="admin-modal-footer">
-                <button
-                  type="button"
-                  onClick={() => setActiveModal(null)}
-                  className="admin-btn-action outline"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="admin-btn-action primary"
-                >
-                  <Plus size={16} />
-                  <span>Create Shipment</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* =====================================================================
           MODAL 2: ADD TRADE CORRIDOR

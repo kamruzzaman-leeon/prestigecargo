@@ -132,7 +132,7 @@ export default function Logo({ variant = 'dark', height = 46, showText = true })
           letterSpacing: '-0.02em',
           lineHeight: 1.15
         }}>
-          PRESTIGE CARGO
+          PRESTIGE CARGO TRANSPORTATION BD LTD
         </span>
         <span style={{
           fontSize: '0.7rem',

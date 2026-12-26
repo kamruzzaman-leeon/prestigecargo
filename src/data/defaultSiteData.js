@@ -2,8 +2,8 @@
 // Modeled after AR International enterprise logistics architecture
 
 export const defaultCompanyData = {
-  name: "Prestige Cargo",
-  legalName: "Prestige Cargo BD Limited",
+  name: "Prestige Cargo Transportation BD Ltd",
+  legalName: "Prestige Cargo Transportation BD Ltd",
   tagline: "Cargo & Transport Solutions",
   ainNumber: "AIN-30129841",
   yearsOfExperience: "10+",
@@ -175,7 +175,7 @@ export const defaultServicesData = [
     title: "Air Freight Forwarding",
     category: "Air Operations",
     tagline: "Priority air cargo connecting Dhaka with major worldwide hubs",
-    description: "Prestige Cargo offers swift and reliable air freight forwarding from Hazrat Shahjalal International Airport (DAC). We manage priority shipments, express consolidations, and direct air cargo charter services to major global hubs.",
+    description: "Prestige Cargo Transportation BD Ltd offers swift and reliable air freight forwarding from Hazrat Shahjalal International Airport (DAC). We manage priority shipments, express consolidations, and direct air cargo charter services to major global hubs.",
     image: "/images/air_freight.png",
     features: [
       "Airport-to-Airport & Door-to-Door Delivery",
